@@ -1,0 +1,451 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Forex & Gold Risk Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --bg-deep: #0A192F;
+            --bg-card: #112240;
+            --text-primary: #E0E0E0;
+            --text-secondary: #8892B0;
+            --accent-red: #FF2D55;
+            --accent-green: #00CC66;
+            --accent-cyan: #64FFDA;
+            --border-glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(17, 34, 64, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .input-dark {
+            background-color: #0B2545;
+            border: 1px solid #233554;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .input-dark:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 2px rgba(100, 255, 218, 0.1);
+        }
+
+        /* Button Glow */
+        .btn-glow {
+            transition: all 0.3s ease;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 15px rgba(255, 45, 85, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* Typography Utilities */
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .text-gradient {
+            background: linear-gradient(90deg, #FFFFFF 0%, #64FFDA 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .accent-underline {
+            position: relative;
+            display: inline-block;
+        }
+        .accent-underline::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent-red);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s ease;
+        }
+        .accent-underline:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-deep);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #233554;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-cyan);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        .hidden-row {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-[#FF2D55] selection:text-white">
+
+    <!-- Background Decor -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-[#112240] rounded-full blur-[100px] opacity-50"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-[#0F3460] rounded-full blur-[120px] opacity-30"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-50 glass-panel border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2 group cursor-pointer">
+                <i class="fa-solid fa-chart-line text-[#FF2D55] text-xl group-hover:rotate-12 transition-transform duration-300"></i>
+                <h1 class="text-xl font-bold tracking-tight">TradeWith<span class="text-[#FF2D55]">SK08</span></h1>
+            </div>
+            <nav class="hidden md:flex gap-6 text-sm font-medium text-[#8892B0]">
+                <a href="#" class="hover:text-[#64FFDA] transition-colors">Features</a>
+                <a href="#" class="hover:text-[#64FFDA] transition-colors">Risk Mgmt</a>
+                <a href="#" class="hover:text-[#64FFDA] transition-colors">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-24 pb-12 px-4 sm:px-6">
+        <div class="max-w-5xl mx-auto">
+            
+            <!-- Hero -->
+            <div class="text-center mb-10 animate-fade-in">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4 text-white">Precision <span class="text-[#64FFDA]">• Patience •</span> Profit</h2>
+                <p class="text-[#8892B0] text-lg max-w-2xl mx-auto">Professional-grade Stop Loss, Position Sizing, and Margin calculator for Forex & Commodities.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+                <!-- Input Card -->
+                <div class="lg:col-span-7 glass-panel rounded-2xl p-6 md:p-8 border-t border-[#233554] shadow-lg relative group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#FF2D55] to-[#64FFDA] rounded-t-2xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500"></div>
+                    
+                    <h3 class="text-xl font-semibold mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-calculator text-[#64FFDA]"></i> Trade Parameters
+                    </h3>
+
+                    <form id="calcForm" class="space-y-5">
+                        <!-- Symbol Input -->
+                        <div>
+                            <label for="symbol" class="block text-xs font-medium text-[#8892B0] mb-1 uppercase tracking-wider">Symbol (e.g. EURUSD, XAUUSD, GBPJPY)</label>
+                            <input type="text" id="symbol" placeholder="XAUUSD" class="w-full rounded-lg input-dark px-4 py-3 uppercase font-mono font-semibold tracking-wide" autocomplete="off">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                            <!-- Entry -->
+                            <div>
+                                <label for="entryPrice" class="block text-xs font-medium text-[#8892B0] mb-1 uppercase tracking-wider">Entry Price</label>
+                                <input type="number" id="entryPrice" placeholder="0.00" step="any" class="w-full rounded-lg input-dark px-4 py-3 font-mono">
+                            </div>
+                            <!-- Exit -->
+                            <div>
+                                <label for="exitPrice" class="block text-xs font-medium text-[#8892B0] mb-1 uppercase tracking-wider">Exit Price</label>
+                                <input type="number" id="exitPrice" placeholder="0.00" step="any" class="w-full rounded-lg input-dark px-4 py-3 font-mono">
+                            </div>
+                            <!-- Contract Size -->
+                            <div>
+                                <label for="contractSize" class="block text-xs font-medium text-[#8892B0] mb-1 uppercase tracking-wider flex justify-between">
+                                    <span>Contract Size</span>
+                                    <i class="fa-solid fa-circle-info text-gray-500 cursor-help relative group cursor-pointer" title="Standard: 100k for Forex, 100 for Gold"></i>
+                                </label>
+                                <input type="number" id="contractSize" value="100000" class="w-full rounded-lg input-dark px-4 py-3 font-mono">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <!-- Lot Size -->
+                            <div>
+                                <label for="lotSize" class="block text-xs font-medium text-[#8892B0] mb-1 uppercase tracking-wider">Lot Size</label>
+                                <input type="number" id="lotSize" placeholder="1.00" step="0.01" class="w-full rounded-lg input-dark px-4 py-3 font-mono">
+                            </div>
+                            <!-- Leverage -->
+                            <div>
+                                <label for="leverage" class="block text-xs font-medium text-[#8892B0] mb-1 uppercase tracking-wider">Leverage (1:X)</label>
+                                <input type="number" id="leverage" placeholder="100" class="w-full rounded-lg input-dark px-4 py-3 font-mono">
+                            </div>
+                        </div>
+
+                        <!-- Stop Loss Risk Input -->
+                        <div class="pt-2">
+                            <label for="stopLossAmount" class="block text-xs font-medium text-[#8892B0] mb-1 uppercase tracking-wider flex justify-between">
+                                <span>Max Risk Amount ($)</span>
+                                <span class="text-[#FF2D55]">Required</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-3 text-gray-500">$</span>
+                                <input type="number" id="stopLossAmount" placeholder="100.00" step="0.01" class="w-full rounded-lg input-dark pl-8 pr-4 py-3 font-mono font-semibold border-[#233554] focus:border-[#FF2D55] focus:ring-[#FF2D55]/20">
+                            </div>
+                        </div>
+
+                        <!-- Calculate Button -->
+                        <button type="button" onclick="calculateRisk()" class="w-full mt-4 bg-[#FF2D55] hover:bg-[#ff1a44] text-white font-bold py-4 rounded-lg btn-glow flex items-center justify-center gap-2 uppercase tracking-widest">
+                            <i class="fa-solid fa-bolt"></i> Calculate
+                        </button>
+                        <p id="errorMsg" class="text-center text-[#FF2D55] text-sm font-medium hidden"></p>
+                    </form>
+                </div>
+
+                <!-- Results Card -->
+                <div class="lg:col-span-5 flex flex-col h-full">
+                    <div class="glass-panel rounded-2xl h-full p-6 md:p-8 border-t border-[#233554] bg-[#0d1e36] flex flex-col justify-between relative overflow-hidden">
+                        <!-- Decorative Glow -->
+                        <div class="absolute top-[-20px] right-[-20px] w-32 h-32 bg-[#64FFDA] rounded-full blur-[80px] opacity-10 pointer-events-none"></div>
+
+                        <div>
+                            <h3 class="text-xl font-semibold mb-6 flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-list text-[#E0E0E0]"></i> Results Dashboard
+                            </h3>
+
+                        
+                            <div id="resultsContent" class="space-y-4 font-mono text-sm transition-opacity duration-300 opacity-50"></div>
+                                <!-- Pre-calc state -->
+                                <div class="text-center py-12 text-[#8892B0]">
+                                    <i class="fa-solid fa-chart-pie text-4xl mb-4 opacity-20"></i>
+                                    <p>Enter parameters to view analysis</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#233554] bg-[#020c1b] py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-[#8892B0] text-xs">
+                &copy; 2026 TradeWithSK08 | For educational & planning use only. Not financial advice.
+                <br class="hidden sm:block">Trading involves significant risk and is not suitable for everyone.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        function calculateRisk() {
+            // Elements
+            const formEl = document.getElementById('calcForm');
+            const errorEl = document.getElementById('errorMsg');
+            const resultsDiv = document.getElementById('resultsContent');
+
+            // Remove faded effect after clicking Calculate
+            resultsDiv.classList.remove('opacity-50');
+            resultsDiv.classList.add('opacity-100');
+
+            // Values
+            const symbol = document.getElementById('symbol').value.toUpperCase() || 'SYMBOL';
+            const entryPrice = parseFloat(document.getElementById('entryPrice').value);
+            const exitPrice = parseFloat(document.getElementById('exitPrice').value);
+            const lotSize = parseFloat(document.getElementById('lotSize').value) || 0;
+            const leverage = parseFloat(document.getElementById('leverage').value) || 0;
+            const contractSize = parseFloat(document.getElementById('contractSize').value) || 0;
+            const slAmount = parseFloat(document.getElementById('stopLossAmount').value);
+
+            // Validation
+            errorEl.classList.add('hidden');
+            if (isNaN(entryPrice) || isNaN(exitPrice) || lotSize <= 0 || leverage <= 0 || contractSize <= 0 || isNaN(slAmount)) {
+                errorEl.textContent = "Please fill in all fields with valid positive numbers.";
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            // Detect Asset Class (Gold/Forex/JPY)
+            const isGold = symbol.includes('XAU') || symbol.includes('GOLD');
+            const isJPY = symbol.includes('JPY');
+
+            // Calculation Constants
+            let pipSize;
+            let pipCount = 0;
+            let pointDifference = 0;
+
+            // 1. Price Difference
+            pointDifference = exitPrice - entryPrice;
+
+            // 2. Pip Size & Calculation
+            if (isGold) {
+                // Gold logic: No pips usually, but sometimes users ask. We strictly use "Points" or price diff.
+                pipSize = 0.01; // Arbitrary for calculation purposes if needed
+            } else {
+                // Forex
+                if (isJPY) {
+                    pipSize = 0.01;
+                } else {
+                    pipSize = 0.0001;
+                }
+            }
+
+            // Calculate Pips (if Forex)
+            if (!isGold) {
+                pipCount = pointDifference / pipSize;
+            }
+
+            // 3. Profit / Loss
+            let profitLoss = 0;
+            if (isGold) {
+                // Gold: (Exit - Entry) * Lots * ContractSize
+                // Note: Standard Gold contract is usually 100oz. If lots=1, contract=100, diff=1 -> 1*100*1 = $100
+                profitLoss = pointDifference * lotSize * contractSize;
+            } else {
+                // Forex: Pips * Lots * (ContractSize * PipSize)
+                // Actually, simpler formula: (Close - Open) * Units (where Units = Lots * ContractSize)
+                // Let's stick to standard Pip formula for consistency with user request logic
+                const pipValuePerLot = contractSize * pipSize;
+                profitLoss = pipCount * lotSize * pipValuePerLot;
+            }
+
+            // 4. Position Size & Margin
+            const positionUnits = lotSize * contractSize;
+            const entryMargin = (positionUnits * entryPrice) / leverage;
+            const exitMargin = (positionUnits * exitPrice) / leverage;
+
+            // 5. Stop Loss Calculation (Reverse Engineer)
+            let slPrice = 0;
+            let allowedMove = 0;
+
+            // We assume a Long position for simplicity as per prompt request ("Entry - Allowed Pips").
+            // If Short, the logic flips, but we implement Long formula as requested.
+            if (isGold) {
+                // Risk / (Lots * ContractSize) = Price Move needed to hit risk
+                allowedMove = slAmount / (lotSize * contractSize);
+                slPrice = entryPrice - allowedMove;
+            } else {
+                // Risk / (Lots * PipValPerLot) = Pips Risk
+                const pipValPerLot = contractSize * pipSize;
+                const allowedPips = slAmount / (lotSize * pipValPerLot);
+                slPrice = entryPrice - (allowedPips * pipSize);
+            }
+
+            // Formatting Functions
+            const fmtMoney = (num) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+            const fmtNum = (num, decimals) => Number(num).toFixed(decimals);
+            const fmtPip = (num) => {
+                if(isGold) return fmtNum(num, 2) + " pts"; // Using points for Gold
+                if(isJPY) return fmtNum(num, 1) + " pips";
+                return fmtNum(num, 1) + " pips";
+            }
+
+            // Colors
+            const isProfit = profitLoss >= 0;
+            const colorPnL = isProfit ? 'text-[#00CC66]' : 'text-[#FF2D55]';
+            const iconPnL = isProfit ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
+            const iconClass = isProfit ? 'text-[#00CC66]' : 'text-[#FF2D55]';
+
+            // Render HTML
+            const html = `
+                <div class="animate-fade-in space-y-3 opacity-100">
+                    <div class="flex justify-between items-center border-b border-white/10 pb-2">
+                        <span class="text-[#8892B0]">Symbol</span>
+                        <span class="font-bold tracking-wider uppercase text-[#E0E0E0]">${symbol}</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 py-2">
+                        <div>
+                            <span class="block text-[10px] text-[#8892B0] uppercase">Entry</span>
+                            <span class="text-[#E0E0E0] font-mono">${entryPrice}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-[10px] text-[#8892B0] uppercase">Exit</span>
+                            <span class="text-[#E0E0E0] font-mono">${exitPrice}</span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-[#112240] rounded border border-white/5 my-2">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs text-[#8892B0] uppercase">Profit / Loss</span>
+                            <span class="text-xs font-bold ${colorPnL}">${(isProfit ? '+' : '') + fmtMoney(profitLoss)}</span>
+                        </div>
+                        <div class="w-full bg-[#233554] h-1.5 rounded-full overflow-hidden">
+                            <div class="h-full ${isProfit ? 'bg-[#00CC66]' : 'bg-[#FF2D55]'}" style="width: 100%"></div>
+                        </div>
+                        <div class="mt-1 flex justify-between items-center">
+                            <span class="text-xs font-mono ${colorPnL}">
+                                <i class="fa-solid ${iconPnL} text-[10px]"></i> ${fmtPip(pointDifference)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-white/5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] text-[#8892B0] uppercase">Position Size</span>
+                            <span class="text-sm text-white font-mono">${fmtNum(positionUnits, 0)} units</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] text-[#8892B0] uppercase">Margin Used</span>
+                            <span class="text-sm text-white font-mono">${fmtMoney(entryMargin)}</span>
+                        </div>
+                        
+                        <!-- Stop Loss Highlight -->
+                        <div class="mt-4 pt-3 border-t border-[#FF2D55]/20 bg-red-900/10 rounded p-2 border border-[#FF2D55]/20">
+                            <div class="flex justify-between items-end">
+                                <div>
+                                    <span class="text-[10px] text-[#FF2D55] font-bold uppercase tracking-wider block">Stop Loss Price</span>
+                                    <span class="text-xs text-[#8892B0]">Risk Limit: ${fmtMoney(slAmount)}</span>
+                                </div>
+                                <span class="text-xl font-mono font-bold text-[#FF2D55] text-shadow-glow">${isGold ? slPrice.toFixed(2) : slPrice.toFixed(isJPY ? 2 : 5)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Add Enter Key Support
+        document.getElementById('calcForm').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                calculateRisk();
+            }
+        });
+
+        // Auto-fill defaults based on Symbol (Simple heuristic)
+        document.getElementById('symbol').addEventListener('blur', function() {
+            const val = this.value.toUpperCase();
+            const contractInput = document.getElementById('contractSize');
+            if(val.includes('XAU') || val.includes('GOLD')) {
+                contractInput.value = 100;
+            } else if(val.length > 0) {
+                contractInput.value = 100000;
+            }
+        });
+    </script>
+</body>
+</html>
